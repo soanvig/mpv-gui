@@ -8,10 +8,45 @@
     let
      system = "x86_64-linux";
      pkgs = import nixpkgs { inherit system; };
+     cargoToml = builtins.fromTOML (builtins.readFile ./Cargo.toml);
     in
     {
+      packages.${system}.default = pkgs.rustPlatform.buildRustPackage rec {
+        pname = cargoToml.package.name;
+        version = cargoToml.package.version;
+
+        src = ./.;
+
+        cargoLock = {
+          lockFile = ./Cargo.lock;
+        };
+
+        nativeBuildInputs = with pkgs; [
+          pkg-config
+          gtk4
+          libadwaita
+          pango
+        ];
+
+        buildInputs = with pkgs; [
+          gtk4
+          libadwaita
+        ];
+      };
+
       devShells.${system}.default = with pkgs; mkShell {
-        buildInputs = [ cargo rustc rustfmt pre-commit rustPackages.clippy ];
+        packages = with pkgs; [
+          cargo
+          rustc
+          rustfmt
+          pre-commit
+          rustPackages.clippy
+
+          pkg-config
+          gtk4
+          libadwaita
+        ];
+
         RUST_SRC_PATH = rustPlatform.rustLibSrc;
         shellHook = ''
           exec fish
