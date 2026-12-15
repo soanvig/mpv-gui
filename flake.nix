@@ -1,7 +1,7 @@
 {
   description = "Rust flake";
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-25.11";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
   };
 
   outputs = { self, nixpkgs, ... }@inputs:
@@ -41,6 +41,7 @@
           rustfmt
           pre-commit
           rustPackages.clippy
+          rust-analyzer
 
           pkg-config
           gtk4

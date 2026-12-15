@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <template class="MpvGuiWindow" parent="AdwApplicationWindow">
+    <property name="title">mpv-gui</property>
+    <property name="default_width">1000</property>
+    <property name="default_height">600</property>
+    <property name="content">
+        <object class="AdwToolbarView">
+            <child type="top">
+                <object class="AdwHeaderBar" />
+            </child>
+        </object>
+    </property>
+  </template>
+</interface>

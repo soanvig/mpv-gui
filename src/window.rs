@@ -1,0 +1,52 @@
+use adw::{Application};
+use adw::subclass::prelude::*;
+use gtk::glib::subclass::InitializingObject;
+use gtk::{CompositeTemplate, glib, gio};
+
+
+glib::wrapper! {
+    pub struct MpvGuiWindow(ObjectSubclass<Window>)
+        @extends adw::ApplicationWindow, gtk::ApplicationWindow, gtk::Window, gtk::Widget,
+        @implements gio::ActionGroup, gio::ActionMap, gtk::Accessible, gtk::Buildable,
+                    gtk::ConstraintTarget, gtk::Native, gtk::Root, gtk::ShortcutManager;
+}
+
+impl MpvGuiWindow {
+    pub fn new(app: &Application) -> Self {
+        glib::Object::builder()
+            .property("application", app)
+            .build()
+    }
+}
+
+// Object holding the state
+#[derive(CompositeTemplate, Default)]
+#[template(resource = "/net/koteya/mpv-gui/window.ui")]
+pub struct Window {
+}
+
+#[glib::object_subclass]
+impl ObjectSubclass for Window {
+    const NAME: &'static str = "MpvGuiWindow";
+    type Type = MpvGuiWindow;
+    type ParentType = adw::ApplicationWindow;
+
+    fn class_init(klass: &mut Self::Class) {
+        klass.bind_template();
+    }
+
+    fn instance_init(obj: &InitializingObject<Self>) {
+        obj.init_template();
+    }
+}
+
+impl ObjectImpl for Window {
+    fn constructed(&self) {
+        self.parent_constructed();
+    }
+}
+
+impl WidgetImpl for Window {}
+impl WindowImpl for Window {}
+impl ApplicationWindowImpl for Window {}
+impl AdwApplicationWindowImpl for Window {}
