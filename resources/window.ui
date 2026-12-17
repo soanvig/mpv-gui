@@ -9,6 +9,74 @@
             <child type="top">
                 <object class="AdwHeaderBar" />
             </child>
+            <property name="content">
+                <object class="GtkLabel">
+                    <property name="label">No music loaded</property>
+                </object>
+            </property>
+            <child type="bottom">
+                <object class="GtkActionBar">
+                    <child type="start">
+                        <object class="GtkBox">
+                            <property name="spacing">12</property>
+                            <child>
+                                <object class="GtkButton">
+                                  <property name="icon-name">value-decrease-symbolic</property>
+                                  <property name="tooltip-text">Decrease speed</property>
+                                </object>
+                            </child>
+                            <child>
+                                <object class="GtkLabel">
+                                    <property name="label">100%</property>
+                                </object>
+                            </child>
+                            <child>
+                                <object class="GtkButton">
+                                  <property name="icon-name">value-increase-symbolic</property>
+                                  <property name="tooltip-text">Increase speed</property>
+                                </object>
+                            </child>
+                            <child>
+                                <object class="GtkToggleButton" id="loop_button">
+                                  <property name="icon-name">media-playlist-repeat-song-symbolic</property>
+                                  <property name="tooltip-text">Loop song</property>
+                                  <property name="active">false</property>
+                                </object>
+                            </child>
+                        </object>
+                    </child>
+                    <child type="center">
+                        <object class="PlaybackControls" id="playback_controls" />
+                    </child>
+                    <child type="end">
+                        <object class="GtkBox">
+                            <property name="spacing">4</property>
+                            <child>
+                                <object class="GtkButton">
+                                  <property name="icon-name">audio-volume-high-symbolic</property>
+                                  <property name="tooltip-text">Mute</property>
+                                </object>
+                            </child>
+                            <child>
+                                <object class="GtkScale">
+                                  <property name="orientation">horizontal</property>
+                                  <property name="hexpand">false</property>
+                                  <property name="width-request">120</property>
+                                  <property name="adjustment">
+                                    <object class="GtkAdjustment">
+                                      <property name="lower">0.0</property>
+                                      <property name="upper">100.0</property>
+                                      <property name="step-increment">1.0</property>
+                                      <property name="page-increment">5.0</property>
+                                      <property name="value">80.0</property>
+                                    </object>
+                                  </property>
+                                </object>
+                            </child>
+                        </object>
+                    </child>
+                </object>
+            </child>
         </object>
     </property>
   </template>

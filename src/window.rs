@@ -1,5 +1,4 @@
-use adw::{Application};
-use adw::subclass::prelude::*;
+use adw::{Application, prelude::*, subclass::prelude::*};
 use gtk::glib::subclass::InitializingObject;
 use gtk::{CompositeTemplate, glib, gio};
 
@@ -19,7 +18,6 @@ impl MpvGuiWindow {
     }
 }
 
-// Object holding the state
 #[derive(CompositeTemplate, Default)]
 #[template(resource = "/net/koteya/mpv-gui/window.ui")]
 pub struct Window {
@@ -32,6 +30,9 @@ impl ObjectSubclass for Window {
     type ParentType = adw::ApplicationWindow;
 
     fn class_init(klass: &mut Self::Class) {
+        // touch dependencies to ensure proper execution order
+        crate::playback_controls::PlaybackControls::static_type();
+
         klass.bind_template();
     }
 

@@ -1,4 +1,5 @@
 mod window;
+mod playback_controls;
 
 use adw::{prelude::*};
 use adw::{Application, glib};
