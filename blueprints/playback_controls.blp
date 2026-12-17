@@ -1,0 +1,20 @@
+using Gtk 4.0;
+
+template $PlaybackControls: Box {
+  spacing: 12;
+
+  Button {
+    icon-name: "media-skip-backward-symbolic";
+    tooltip-text: _("Previous song");
+  }
+
+  Button button_play {
+    icon-name: "media-playback-start-symbolic";
+    tooltip-text: _("Play");
+  }
+
+  Button {
+    icon-name: "media-skip-forward-symbolic";
+    tooltip-text: _("Next song");
+  }
+}

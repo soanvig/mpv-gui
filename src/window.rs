@@ -1,53 +1,68 @@
-use adw::{Application, prelude::*, subclass::prelude::*};
-use gtk::glib::subclass::InitializingObject;
-use gtk::{CompositeTemplate, glib, gio};
+use adw::{Application};
+use gtk::{glib, gio};
+use gtk::subclass::prelude::*;
 
+use crate::playback_controls::PlaybackControls;
 
 glib::wrapper! {
-    pub struct MpvGuiWindow(ObjectSubclass<Window>)
+    pub struct Window(ObjectSubclass<imp::Window>)
         @extends adw::ApplicationWindow, gtk::ApplicationWindow, gtk::Window, gtk::Widget,
         @implements gio::ActionGroup, gio::ActionMap, gtk::Accessible, gtk::Buildable,
                     gtk::ConstraintTarget, gtk::Native, gtk::Root, gtk::ShortcutManager;
 }
 
-impl MpvGuiWindow {
+impl Window {
     pub fn new(app: &Application) -> Self {
         glib::Object::builder()
             .property("application", app)
             .build()
     }
-}
 
-#[derive(CompositeTemplate, Default)]
-#[template(resource = "/net/koteya/mpv-gui/window.ui")]
-pub struct Window {
-}
-
-#[glib::object_subclass]
-impl ObjectSubclass for Window {
-    const NAME: &'static str = "MpvGuiWindow";
-    type Type = MpvGuiWindow;
-    type ParentType = adw::ApplicationWindow;
-
-    fn class_init(klass: &mut Self::Class) {
-        // touch dependencies to ensure proper execution order
-        crate::playback_controls::PlaybackControls::static_type();
-
-        klass.bind_template();
-    }
-
-    fn instance_init(obj: &InitializingObject<Self>) {
-        obj.init_template();
+    pub fn playback_controls(&self) -> &TemplateChild<PlaybackControls> {
+        &self.imp().playback_controls
     }
 }
 
-impl ObjectImpl for Window {
-    fn constructed(&self) {
-        self.parent_constructed();
-    }
-}
+mod imp {
+    use adw::{prelude::*, subclass::prelude::*};
+    use gtk::glib::subclass::InitializingObject;
+    use gtk::{CompositeTemplate, glib};
 
-impl WidgetImpl for Window {}
-impl WindowImpl for Window {}
-impl ApplicationWindowImpl for Window {}
-impl AdwApplicationWindowImpl for Window {}
+    use crate::playback_controls::PlaybackControls;
+
+    #[derive(CompositeTemplate, Default)]
+    #[template(resource = "/net/koteya/mpv-gui/window.ui")]
+    pub struct Window {
+        #[template_child]
+        pub playback_controls: TemplateChild<PlaybackControls>,
+    }
+
+    #[glib::object_subclass]
+    impl ObjectSubclass for Window {
+        const NAME: &'static str = "MpvGuiWindow";
+        type Type = super::Window;
+        type ParentType = adw::ApplicationWindow;
+
+        fn class_init(klass: &mut Self::Class) {
+            // touch dependencies to ensure proper execution order
+            crate::playback_controls::PlaybackControls::static_type();
+
+            klass.bind_template();
+        }
+
+        fn instance_init(obj: &InitializingObject<Self>) {
+            obj.init_template();
+        }
+    }
+
+    impl ObjectImpl for Window {
+        fn constructed(&self) {
+            self.parent_constructed();
+        }
+    }
+
+    impl WidgetImpl for Window {}
+    impl WindowImpl for Window {}
+    impl ApplicationWindowImpl for Window {}
+    impl AdwApplicationWindowImpl for Window {}
+}

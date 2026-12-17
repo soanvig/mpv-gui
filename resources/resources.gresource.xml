@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
   <gresource prefix="/net/koteya/mpv-gui">
-    <file compressed="true" preprocess="xml-stripblanks">window.ui</file>
-    <file compressed="true" preprocess="xml-stripblanks">playback_controls.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks" alias="window.ui">compiled/window.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks" alias="playback_controls.ui">compiled/playback_controls.ui</file>
     <file compressed="true">style.css</file>
   </gresource>
 </gresources>

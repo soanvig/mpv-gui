@@ -1,1 +1,3 @@
 /target
+/resources/compiled/*
+!/resources/compiled/.gitkeep

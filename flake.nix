@@ -42,6 +42,7 @@
           pre-commit
           rustPackages.clippy
           rust-analyzer
+          blueprint-compiler
 
           pkg-config
           gtk4
