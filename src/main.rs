@@ -4,12 +4,12 @@ mod window;
 
 use std::path::Path;
 
+use crate::mpv::{MpvCmd, MpvMsg};
 use adw::prelude::*;
 use adw::{Application, glib};
 use async_channel::Receiver;
 use gtk::gdk::Display;
 use gtk::{CssProvider, gio};
-use crate::mpv::{MpvMsg, MpvCmd};
 
 use crate::playback_controls::{PlaybackControlCommand, PlaybackState};
 use crate::window::Window;
@@ -28,16 +28,7 @@ fn main() -> std::io::Result<glib::ExitCode> {
     // @todo maybe solve too much cloning with: https://gemini.google.com/app/f9dfb3d7cd10e285?hl=pl (find "msg_rx_slot")
     let app_mpv_msg_rx = mpv_msg_rx.clone();
     let app_mpv_cmd_tx = mpv_cmd_tx.clone();
-    app.connect_activate(move |app| build_ui(app, app_mpv_msg_rx.clone(), app_mpv_cmd_tx.clone()));
-
-    // TEST -----------------------
-    // glib::spawn_future_local(async move {
-    //     while let Ok(msg) = mpv_msg_rx.recv().await {
-    //         dbg!(&msg);
-    //     }
-    // });
-    // -----------------------
-
+    app.connect_activate(move |app| build_ui(app, &app_mpv_msg_rx, &app_mpv_cmd_tx));
 
     let exit_code = app.run_with_args::<glib::GString>(&[]);
 
@@ -67,8 +58,8 @@ fn load_css() {
 
 fn build_ui(
     app: &Application,
-    mpv_msg_rx: async_channel::Receiver<MpvMsg>,
-    mpv_cmd_tx: async_channel::Sender<MpvCmd>,
+    mpv_msg_rx: &async_channel::Receiver<MpvMsg>,
+    mpv_cmd_tx: &async_channel::Sender<MpvCmd>,
 ) {
     load_css();
 
@@ -79,26 +70,47 @@ fn build_ui(
         .playback_controls()
         .set_playback_control_sender(playback_control_sender.clone());
 
-    connect_playback_controls(&window, playback_control_receiver.clone());
+    connect_playback_controls(
+        &window,
+        playback_control_receiver.clone(),
+        mpv_msg_rx,
+        mpv_cmd_tx,
+    );
 
     window.present();
 }
 
 fn connect_playback_controls(
-    window: &Window,
+    window_ref: &Window,
     playback_controls_channel: Receiver<PlaybackControlCommand>,
+    mpv_msg_rx: &async_channel::Receiver<MpvMsg>,
+    mpv_cmd_tx: &async_channel::Sender<MpvCmd>,
 ) {
-    let window = window.clone();
-
-    window
-        .playback_controls()
-        .set_playback_state(PlaybackState::Paused);
+    let mpv_msg_rx = mpv_msg_rx.clone();
+    let mpv_cmd_tx = mpv_cmd_tx.clone();
 
     glib::spawn_future_local(async move {
         while let Ok(cmd) = playback_controls_channel.recv().await {
             match cmd {
                 PlaybackControlCommand::TogglePlay => {
-                    println!("Playing!");
+                    mpv_cmd_tx
+                        .send_blocking(MpvCmd::TogglePause)
+                        .expect("Failed to send TogglePause command");
+                }
+            }
+        }
+    });
+
+    let window = window_ref.clone();
+    glib::spawn_future_local(async move {
+        while let Ok(msg) = mpv_msg_rx.recv().await {
+            match msg {
+                MpvMsg::Pause => {
+                    window
+                        .playback_controls()
+                        .set_playback_state(PlaybackState::Paused);
+                }
+                MpvMsg::Play => {
                     window
                         .playback_controls()
                         .set_playback_state(PlaybackState::Playing);

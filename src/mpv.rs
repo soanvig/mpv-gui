@@ -15,6 +15,7 @@ pub enum MpvMsg {
 #[derive(Debug)]
 pub enum MpvCmd {
     SubscribePause,
+    TogglePause,
     Quit,
 }
 
@@ -42,8 +43,10 @@ pub fn spawn_mpv(
         let mut child = Command::new("mpv")
             .args([
                 &format!("--input-ipc-server={socket_path_arg}"),
-                "--idle",
                 "--no-video",
+                "--idle",
+                "--pause",
+                "/home/mortimer/Music/Angelica.opus",
             ])
             .stdin(Stdio::null())
             .stdout(Stdio::null())
@@ -125,6 +128,7 @@ fn connect_mpv_channels(
 fn mpv_cmd_to_mpv_internal(cmd: MpvCmd) -> String {
     match cmd {
         MpvCmd::SubscribePause => r#"{"command":["observe_property",1,"pause"]}"#.to_string(),
+        MpvCmd::TogglePause => r#"{"command": ["cycle", "pause"]}"#.to_string(),
         MpvCmd::Quit => r#"{"command":["quit"]}"#.to_string(),
     }
 }
@@ -136,9 +140,9 @@ fn mpv_internal_to_mpv_msg(raw: &str) -> Option<MpvMsg> {
                 "pause" => {
                     let val = ev.data.as_bool()?;
                     if val == true {
-                        Some(MpvMsg::Play)
-                    } else {
                         Some(MpvMsg::Pause)
+                    } else {
+                        Some(MpvMsg::Play)
                     }
                 }
                 _ => None,
@@ -153,7 +157,10 @@ fn mpv_internal_to_mpv_msg(raw: &str) -> Option<MpvMsg> {
             }
             None
         }
-        _ => None,
+        _ => {
+            dbg!("Unknown message {}", raw);
+            None
+        }
     }
 }
 
