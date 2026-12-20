@@ -1,7 +1,7 @@
 use std::io::{self, ErrorKind};
 use std::io::{BufRead, BufReader, Error, Result, Write};
 use std::os::unix::net::UnixStream;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -15,6 +15,7 @@ pub enum MpvMsg {
 #[derive(Debug)]
 pub enum MpvCmd {
     SubscribePause,
+    LoadFile(PathBuf),
     TogglePause,
     Quit,
 }
@@ -46,7 +47,7 @@ pub fn spawn_mpv(
                 "--no-video",
                 "--idle",
                 "--pause",
-                "/home/mortimer/Music/Angelica.opus",
+                // "/home/mortimer/Music/Angelica.opus",
             ])
             .stdin(Stdio::null())
             .stdout(Stdio::null())
@@ -126,11 +127,19 @@ fn connect_mpv_channels(
 }
 
 fn mpv_cmd_to_mpv_internal(cmd: MpvCmd) -> String {
-    match cmd {
-        MpvCmd::SubscribePause => r#"{"command":["observe_property",1,"pause"]}"#.to_string(),
-        MpvCmd::TogglePause => r#"{"command": ["cycle", "pause"]}"#.to_string(),
-        MpvCmd::Quit => r#"{"command":["quit"]}"#.to_string(),
-    }
+    let payload = match cmd {
+        MpvCmd::SubscribePause => {
+            serde_json::json!({ "command": ["observe_property", 1, "pause" ]})
+        }
+        MpvCmd::TogglePause => serde_json::json!({"command": ["cycle", "pause"]}),
+        MpvCmd::LoadFile(path) => {
+            let path = path.to_str().expect(&format!("Cannot parse path: {}", path.display()));
+            serde_json::json!({"command": ["loadfile", path]})
+        },
+        MpvCmd::Quit => serde_json::json!({"command":["quit"]}),
+    };
+
+    payload.to_string()
 }
 
 fn mpv_internal_to_mpv_msg(raw: &str) -> Option<MpvMsg> {

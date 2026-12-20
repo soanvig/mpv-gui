@@ -2,7 +2,7 @@ mod mpv;
 mod playback_controls;
 mod window;
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use crate::mpv::{MpvCmd, MpvMsg};
 use adw::prelude::*;
