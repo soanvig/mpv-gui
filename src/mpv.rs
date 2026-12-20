@@ -17,6 +17,7 @@ pub enum MpvCmd {
     SubscribePause,
     LoadFile(PathBuf),
     TogglePause,
+    Play,
     Quit,
 }
 
@@ -90,7 +91,7 @@ fn connect_mpv_channels(
     let mut writer = stream.try_clone()?;
     let reader = BufReader::new(stream);
 
-    let msg_thread = thread::spawn(move || {
+    let msg_thread = thread::spawn(move || { // msg_thread kills on its own, because it's driven by the UnixSocket. It doesn't apply to CmdThread
         for line in reader.lines().map_while(Result::ok) {
             let msg = line.trim();
 
@@ -110,8 +111,9 @@ fn connect_mpv_channels(
         }
     });
 
-    let cmd_thread = thread::spawn(move || {
+    let cmd_thread = thread::spawn(move || { // CmdThread requires explicit handling of MpvCmd::Quit to make sure that it properly closes everything - relying on refcount is too hard
         while let Ok(cmd) = cmd_rx.recv_blocking() {
+            let is_quit = matches!(cmd, MpvCmd::Quit);
             let cmd = mpv_cmd_to_mpv_internal(cmd);
             let write_result = writeln!(writer, "{}", cmd);
             let flush_result = writer.flush();
@@ -120,7 +122,13 @@ fn connect_mpv_channels(
                 eprintln!("Error when writing to IPC");
                 break;
             }
+
+            if is_quit {
+                break;
+            }
         }
+
+        let _ = writer.shutdown(std::net::Shutdown::Write); // force shutdown to avoid cmd thread blocking anything
     });
 
     Ok((msg_thread, cmd_thread))
@@ -138,6 +146,7 @@ fn mpv_cmd_to_mpv_internal(cmd: MpvCmd) -> String {
                 .expect(&format!("Cannot parse path: {}", path.display()));
             serde_json::json!({"command": ["loadfile", path]})
         }
+        MpvCmd::Play => serde_json::json!({"command": ["set_property", "pause", false]}),
         MpvCmd::Quit => serde_json::json!({"command":["quit"]}),
     };
 
