@@ -10,8 +10,39 @@ template $MpvGuiWindow: Adw.ApplicationWindow {
     [top]
     Adw.HeaderBar {}
 
-    content: Label {
-      label: _("No music loaded");
+    content: Gtk.Box {
+      orientation: vertical;
+      spacing: 16;
+      margin-top: 8;
+      margin-start: 16;
+      margin-end: 16;
+
+      Gtk.SearchEntry playlist_search {
+        placeholder-text: _("Search");
+      }
+
+      Gtk.ScrolledWindow {
+        vexpand: true;
+        hexpand: true;
+
+        child: Gtk.ListView playlist {
+          // Libadwaita-friendly list styling (optional: "boxed-list", "navigation-sidebar", etc.)
+          styles ["rich-list"]
+
+          show-separators: true;
+          single-click-activate: false;
+
+          model: Gtk.SingleSelection selection_model {
+            autoselect: false;
+            can-unselect: true;
+            // Attach your GListModel (e.g., GListStore or custom lazy model) in code
+          };
+
+          factory: Gtk.BuilderListItemFactory {
+            resource: "/net/koteya/mpv-gui/playlist_item.ui";
+          };
+        };
+      }
     };
 
     [bottom]

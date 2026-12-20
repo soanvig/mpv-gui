@@ -1,0 +1,25 @@
+using Gtk 4.0;
+
+template Gtk.ListItem {
+  child: Gtk.Box {
+    orientation: horizontal;
+    spacing: 12;
+    margin-top: 8;
+    margin-bottom: 8;
+    margin-start: 12;
+    margin-end: 12;
+
+    Gtk.Label title_label {
+      xalign: 0;
+      hexpand: true;
+      ellipsize: end;
+      label: bind template.item as <$PlaylistItem>.title;
+    }
+
+    Gtk.Label duration_label {
+      xalign: 1;
+      styles ["dim-label", "numeric"]
+      label: bind template.item as <$PlaylistItem>.duration;
+    }
+  };
+}

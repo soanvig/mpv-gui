@@ -19,6 +19,14 @@ impl Window {
     pub fn playback_controls(&self) -> &TemplateChild<PlaybackControls> {
         &self.imp().playback_controls
     }
+
+    pub fn playlist(&self) -> &TemplateChild<gtk::ListView> {
+        &self.imp().playlist
+    }
+
+    pub fn playlist_search(&self) -> &TemplateChild<gtk::SearchEntry> {
+        &self.imp().playlist_search
+    }
 }
 
 mod imp {
@@ -33,6 +41,12 @@ mod imp {
     pub struct Window {
         #[template_child]
         pub playback_controls: TemplateChild<PlaybackControls>,
+
+        #[template_child]
+        pub playlist: TemplateChild<gtk::ListView>,
+
+        #[template_child]
+        pub playlist_search: TemplateChild<gtk::SearchEntry>,
     }
 
     #[glib::object_subclass]

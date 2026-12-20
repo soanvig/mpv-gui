@@ -133,9 +133,11 @@ fn mpv_cmd_to_mpv_internal(cmd: MpvCmd) -> String {
         }
         MpvCmd::TogglePause => serde_json::json!({"command": ["cycle", "pause"]}),
         MpvCmd::LoadFile(path) => {
-            let path = path.to_str().expect(&format!("Cannot parse path: {}", path.display()));
+            let path = path
+                .to_str()
+                .expect(&format!("Cannot parse path: {}", path.display()));
             serde_json::json!({"command": ["loadfile", path]})
-        },
+        }
         MpvCmd::Quit => serde_json::json!({"command":["quit"]}),
     };
 
