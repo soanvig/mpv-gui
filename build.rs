@@ -2,10 +2,10 @@ use std::process::Command;
 
 fn main() {
     let status = Command::new("/bin/sh")
-            .arg("-c")
-            .arg("exec just blueprint-compile")
-            .status()
-            .expect("Failed to run bash for blueprint-compiler");
+        .arg("-c")
+        .arg("exec just blueprint-compile")
+        .status()
+        .expect("Failed to run bash for blueprint-compiler");
 
     assert!(
         status.success(),

@@ -1,6 +1,6 @@
-use adw::{Application};
-use gtk::{glib, gio};
+use adw::Application;
 use gtk::subclass::prelude::*;
+use gtk::{gio, glib};
 
 use crate::playback_controls::PlaybackControls;
 
@@ -13,9 +13,7 @@ glib::wrapper! {
 
 impl Window {
     pub fn new(app: &Application) -> Self {
-        glib::Object::builder()
-            .property("application", app)
-            .build()
+        glib::Object::builder().property("application", app).build()
     }
 
     pub fn playback_controls(&self) -> &TemplateChild<PlaybackControls> {

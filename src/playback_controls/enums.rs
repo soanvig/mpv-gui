@@ -6,5 +6,5 @@ pub enum PlaybackControlCommand {
 #[derive(Debug)]
 pub enum PlaybackState {
     Playing,
-    Paused
+    Paused,
 }
