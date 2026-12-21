@@ -216,7 +216,7 @@ fn setup_playlist_view(
         .iter()
         .enumerate()
         .map(|(idx, path)| {
-            let item = PlaylistItem::new(path.to_str().unwrap(), "03:24");
+            let item = PlaylistItem::new(path.file_name().unwrap().to_str().unwrap(), "03:24");
             item.set_id(idx);
             item.set_path(path.clone());
             item
