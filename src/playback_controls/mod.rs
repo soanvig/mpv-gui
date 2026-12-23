@@ -8,6 +8,7 @@ use gtk::{
     glib,
     prelude::{ButtonExt, WidgetExt},
     subclass::prelude::*,
+    prelude::*,
 };
 
 use crate::mpv::MpvCmd;
@@ -43,5 +44,33 @@ impl PlaybackControls {
         let imp = self.imp();
         let speed_text = format!("{}%", speed * 100.0).to_string();
         imp.speed_label.set_text(&speed_text);
+    }
+
+    pub fn set_duration(&self, duration: f64) {
+        let imp = self.imp();
+        imp.track_duration.set(duration);
+
+        let duration_text = self.format_mm_ss(duration);
+        imp.timeline_duration.set_text(&duration_text);
+    }
+
+    pub fn set_time_pos(&self, time_pos: f64) {
+        let imp = self.imp();
+        let time_pos_text = self.format_mm_ss(time_pos);
+        imp.timeline_elapsed.set_text(&time_pos_text);
+
+        let duration = imp.track_duration.get();
+        imp.timeline_scale.set_value(time_pos / duration * 100.0);
+    }
+
+    fn format_mm_ss(&self, seconds: f64) -> String {
+        if !seconds.is_finite() || seconds < 0.0 {
+            return "00:00".to_string();
+        }
+
+        let total_secs = seconds.floor() as u64;
+        let minutes = total_secs / 60;
+        let secs = total_secs % 60;
+        format!("{minutes:02}:{secs:02}")
     }
 }

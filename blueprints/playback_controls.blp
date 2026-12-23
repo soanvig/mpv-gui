@@ -2,75 +2,114 @@ using Gtk 4.0;
 using Adw 1;
 
 template $PlaybackControls: Adw.Bin {
-  ActionBar {
-    [start]
+  Box {
+    orientation: vertical;
+    spacing: 0;
+
     Box {
-      spacing: 12;
+      orientation: horizontal;
+      spacing: 8;
+      margin-start: 12;
+      margin-end: 12;
+      margin-top: 6;
 
-      Button speed_decrease_button {
-        icon-name: "value-decrease-symbolic";
-        tooltip-text: _("Decrease speed");
+      Label timeline_elapsed {
+        label: _("Timeline elapsed");
+        styles [
+          "numeric",
+        ]
       }
 
-      Label speed_label {
-        label: _("100%");
-      }
-
-      Button speed_increase_button {
-        icon-name: "value-increase-symbolic";
-        tooltip-text: _("Increase speed");
-      }
-
-      ToggleButton loop_button {
-        icon-name: "media-playlist-repeat-song-symbolic";
-        tooltip-text: _("Loop song");
-        active: false;
-      }
-    }
-
-    [center]
-    Box {
-      spacing: 12;
-
-      Button {
-        icon-name: "media-skip-backward-symbolic";
-        tooltip-text: _("Previous song");
-        sensitive: false;
-      }
-
-      Button play_button {
-        icon-name: "media-playback-start-symbolic";
-        tooltip-text: _("Play");
-      }
-
-      Button {
-        icon-name: "media-skip-forward-symbolic";
-        tooltip-text: _("Next song");
-        sensitive: false;
-      }
-    }
-
-    [end]
-    Box {
-      spacing: 4;
-
-      Button {
-        icon-name: "audio-volume-high-symbolic";
-        tooltip-text: _("Mute");
-      }
-
-      Scale {
-        orientation: horizontal;
-        hexpand: false;
-        width-request: 120;
+      Scale timeline_scale {
+        hexpand: true;
+        draw-value: false;
 
         adjustment: Adjustment {
-          lower: 0.0;
-          upper: 100.0;
-          value: 80.0;
-          step-increment: 1.0;
-          page-increment: 5.0;
+          lower: 0;
+          upper: 100;
+          step-increment: 1;
+          page-increment: 10;
         };
+      }
+
+      Label timeline_duration {
+        label: _("Timeline duration");
+        styles [
+          "numeric",
+        ]
+      }
+    }
+
+    ActionBar {
+      [start]
+      Box {
+        spacing: 12;
+
+        Button speed_decrease_button {
+          icon-name: "value-decrease-symbolic";
+          tooltip-text: _("Decrease speed");
+        }
+
+        Label speed_label {
+          label: _("100%");
+        }
+
+        Button speed_increase_button {
+          icon-name: "value-increase-symbolic";
+          tooltip-text: _("Increase speed");
+        }
+
+        ToggleButton loop_button {
+          icon-name: "media-playlist-repeat-song-symbolic";
+          tooltip-text: _("Loop song");
+          active: false;
+        }
+      }
+
+      [center]
+      Box {
+        spacing: 12;
+
+        Button {
+          icon-name: "media-skip-backward-symbolic";
+          tooltip-text: _("Previous song");
+          sensitive: false;
+        }
+
+        Button play_button {
+          icon-name: "media-playback-start-symbolic";
+          tooltip-text: _("Play");
+        }
+
+        Button {
+          icon-name: "media-skip-forward-symbolic";
+          tooltip-text: _("Next song");
+          sensitive: false;
+        }
+      }
+
+      [end]
+      Box {
+        spacing: 4;
+
+        Button {
+          icon-name: "audio-volume-high-symbolic";
+          tooltip-text: _("Mute");
+        }
+
+        Scale {
+          orientation: horizontal;
+          hexpand: false;
+          width-request: 120;
+
+          adjustment: Adjustment {
+            lower: 0.0;
+            upper: 100.0;
+            value: 80.0;
+            step-increment: 1.0;
+            page-increment: 5.0;
+          };
+        }
       }
     }
   }

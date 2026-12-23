@@ -112,6 +112,16 @@ fn connect_playback_controls(
                     window
                         .playback_controls()
                         .set_speed(speed);
+                },
+                MpvMsg::DurationChanged(duration) => {
+                    window
+                        .playback_controls()
+                        .set_duration(duration);
+                },
+                MpvMsg::TimePosChanged(time_pos) => {
+                    window
+                        .playback_controls()
+                        .set_time_pos(time_pos);
                 }
             }
         }

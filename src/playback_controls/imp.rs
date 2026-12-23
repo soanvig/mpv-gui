@@ -1,4 +1,4 @@
-use std::{cell::OnceCell, rc::Rc};
+use std::{cell::{Cell, OnceCell}, rc::Rc};
 
 use adw::subclass::prelude::*;
 use async_channel::Sender;
@@ -23,7 +23,17 @@ pub struct PlaybackControls {
     #[template_child]
     pub speed_label: TemplateChild<gtk::Label>,
 
+    #[template_child]
+    pub timeline_elapsed: TemplateChild<gtk::Label>,
+
+    #[template_child]
+    pub timeline_duration: TemplateChild<gtk::Label>,
+
+    #[template_child]
+    pub timeline_scale: TemplateChild<gtk::Scale>,
+
     pub mpv_command_tx: Rc<OnceCell<Sender<MpvCmd>>>,
+    pub track_duration: Cell<f64>,
 }
 
 #[glib::object_subclass]

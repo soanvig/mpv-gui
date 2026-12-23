@@ -11,12 +11,17 @@ pub enum MpvMsg {
     Pause,
     Play,
     SpeedChanged(f64),
+    DurationChanged(f64),
+    TimePosChanged(f64),
 }
 
 #[derive(Debug)]
 pub enum MpvCmd {
     SubscribePause,
     SubscribeSpeed,
+    SubscribeDuration,
+    SubscribeTimePos,
+
     LoadFile(PathBuf),
     TogglePause,
     AddSpeed(f64),
@@ -83,11 +88,19 @@ pub fn spawn_mpv(
 
     mpv_cmd_sender
         .send_blocking(MpvCmd::SubscribePause)
-        .expect("Cannot send initial message");
+        .expect("Cannot send initial message: SubscribePos");
 
     mpv_cmd_sender
         .send_blocking(MpvCmd::SubscribeSpeed)
-        .expect("Cannot send initial message");
+        .expect("Cannot send initial message: SubscribeSpeed");
+
+    mpv_cmd_sender
+        .send_blocking(MpvCmd::SubscribeDuration)
+        .expect("Cannot send initial message: SubscribeDuration");
+
+    mpv_cmd_sender
+        .send_blocking(MpvCmd::SubscribeTimePos)
+        .expect("Cannot send initial message: SubscribeTimePos");
 
     (thread_handle, mpv_msg_receiver, mpv_cmd_sender)
 }
@@ -153,6 +166,12 @@ fn mpv_cmd_to_mpv_internal(cmd: MpvCmd) -> String {
         MpvCmd::SubscribeSpeed => {
             serde_json::json!({ "command": ["observe_property", 1, "speed" ]})
         }
+        MpvCmd::SubscribeDuration => {
+            serde_json::json!({ "command": ["observe_property", 1, "duration" ]})
+        }
+        MpvCmd::SubscribeTimePos => {
+            serde_json::json!({ "command": ["observe_property", 1, "time-pos" ]})
+        }
         MpvCmd::TogglePause => serde_json::json!({"command": ["cycle", "pause"]}),
         MpvCmd::LoadFile(path) => {
             let path = path
@@ -184,6 +203,14 @@ fn mpv_internal_to_mpv_msg(raw: &str) -> Option<MpvMsg> {
                     let val = ev.data.as_f64()?;
                     Some(MpvMsg::SpeedChanged(val))
                 },
+                "duration" => {
+                    let val = ev.data.as_f64()?;
+                    Some(MpvMsg::DurationChanged(val))
+                },
+                "time-pos" => {
+                    let val = ev.data.as_f64()?;
+                    Some(MpvMsg::TimePosChanged(val))
+                }
                 _ => None,
             }
         }
