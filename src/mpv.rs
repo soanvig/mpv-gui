@@ -10,13 +10,16 @@ use std::time::{Duration, Instant};
 pub enum MpvMsg {
     Pause,
     Play,
+    SpeedChanged(f64),
 }
 
 #[derive(Debug)]
 pub enum MpvCmd {
     SubscribePause,
+    SubscribeSpeed,
     LoadFile(PathBuf),
     TogglePause,
+    AddSpeed(f64),
     Play,
     Quit,
 }
@@ -48,6 +51,8 @@ pub fn spawn_mpv(
                 "--no-video",
                 "--idle",
                 "--pause",
+                "-af-add=scaletempo=speed=both",
+                "-audio-pitch-correction=no",
                 // "/home/mortimer/Music/Angelica.opus",
             ])
             .stdin(Stdio::null())
@@ -78,6 +83,10 @@ pub fn spawn_mpv(
 
     mpv_cmd_sender
         .send_blocking(MpvCmd::SubscribePause)
+        .expect("Cannot send initial message");
+
+    mpv_cmd_sender
+        .send_blocking(MpvCmd::SubscribeSpeed)
         .expect("Cannot send initial message");
 
     (thread_handle, mpv_msg_receiver, mpv_cmd_sender)
@@ -141,6 +150,9 @@ fn mpv_cmd_to_mpv_internal(cmd: MpvCmd) -> String {
         MpvCmd::SubscribePause => {
             serde_json::json!({ "command": ["observe_property", 1, "pause" ]})
         }
+        MpvCmd::SubscribeSpeed => {
+            serde_json::json!({ "command": ["observe_property", 1, "speed" ]})
+        }
         MpvCmd::TogglePause => serde_json::json!({"command": ["cycle", "pause"]}),
         MpvCmd::LoadFile(path) => {
             let path = path
@@ -149,6 +161,7 @@ fn mpv_cmd_to_mpv_internal(cmd: MpvCmd) -> String {
             serde_json::json!({"command": ["loadfile", path]})
         }
         MpvCmd::Play => serde_json::json!({"command": ["set_property", "pause", false]}),
+        MpvCmd::AddSpeed(speed) => serde_json::json!({"command": ["add", "speed", speed]}),
         MpvCmd::Quit => serde_json::json!({"command":["quit"]}),
     };
 
@@ -166,7 +179,11 @@ fn mpv_internal_to_mpv_msg(raw: &str) -> Option<MpvMsg> {
                     } else {
                         Some(MpvMsg::Play)
                     }
-                }
+                },
+                "speed" => {
+                    let val = ev.data.as_f64()?;
+                    Some(MpvMsg::SpeedChanged(val))
+                },
                 _ => None,
             }
         }
@@ -229,7 +246,7 @@ enum MpvInternalMsg {
     Reply(CommandReply),
 }
 
-#[derive(serde::Deserialize)]
+#[derive(serde::Deserialize, Debug)]
 struct PropertyChangeEvent {
     pub event: String, // "property-change"
     // pub id: Option<u64>,

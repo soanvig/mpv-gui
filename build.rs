@@ -1,6 +1,10 @@
 use std::process::Command;
 
 fn main() {
+    println!("cargo:rerun-if-changed=justfile");
+    println!("cargo:rerun-if-changed=resources/resources.gresource.xml");
+    println!("cargo:rerun-if-changed=blueprints");
+
     let status = Command::new("/bin/sh")
         .arg("-c")
         .arg("exec just blueprint-compile")

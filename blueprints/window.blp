@@ -46,58 +46,6 @@ template $MpvGuiWindow: Adw.ApplicationWindow {
     };
 
     [bottom]
-    ActionBar {
-      [start]
-      Box {
-        spacing: 12;
-
-        Button {
-          icon-name: "value-decrease-symbolic";
-          tooltip-text: _("Decrease speed");
-        }
-
-        Label {
-          label: _("100%");
-        }
-
-        Button {
-          icon-name: "value-increase-symbolic";
-          tooltip-text: _("Increase speed");
-        }
-
-        ToggleButton loop_button {
-          icon-name: "media-playlist-repeat-song-symbolic";
-          tooltip-text: _("Loop song");
-          active: false;
-        }
-      }
-
-      [center]
-      $PlaybackControls playback_controls {}
-
-      [end]
-      Box {
-        spacing: 4;
-
-        Button {
-          icon-name: "audio-volume-high-symbolic";
-          tooltip-text: _("Mute");
-        }
-
-        Scale {
-          orientation: horizontal;
-          hexpand: false;
-          width-request: 120;
-
-          adjustment: Adjustment {
-            lower: 0.0;
-            upper: 100.0;
-            value: 80.0;
-            step-increment: 1.0;
-            page-increment: 5.0;
-          };
-        }
-      }
-    }
+    $PlaybackControls playback_controls {}
   };
 }

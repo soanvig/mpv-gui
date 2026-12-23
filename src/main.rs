@@ -17,11 +17,10 @@ use crate::playlist_sorter::PlaylistSorter;
 use crate::search::Search;
 use adw::prelude::*;
 use adw::{Application, glib};
-use async_channel::Receiver;
 use gtk::gdk::Display;
 use gtk::{CssProvider, gio};
 
-use crate::playback_controls::{PlaybackControlCommand, PlaybackState};
+use crate::playback_controls::{PlaybackState};
 use crate::window::Window;
 
 const APP_ID: &str = "net.koteya.mpv-gui";
@@ -74,18 +73,14 @@ fn build_ui(
 ) {
     load_css();
 
-    let (playback_control_sender, playback_control_receiver) = async_channel::unbounded();
-
     let window = Window::new(app);
     window
         .playback_controls()
-        .set_playback_control_sender(playback_control_sender.clone());
+        .set_mpv_cmd_sender(mpv_cmd_tx.clone());
 
     connect_playback_controls(
         &window,
-        playback_control_receiver.clone(),
         mpv_msg_rx,
-        mpv_cmd_tx,
     );
 
     setup_playlist_view(&window, mpv_cmd_tx);
@@ -95,24 +90,9 @@ fn build_ui(
 
 fn connect_playback_controls(
     window_ref: &Window,
-    playback_controls_channel: Receiver<PlaybackControlCommand>,
     mpv_msg_rx: &async_channel::Receiver<MpvMsg>,
-    mpv_cmd_tx: &async_channel::Sender<MpvCmd>,
 ) {
     let mpv_msg_rx = mpv_msg_rx.clone();
-    let mpv_cmd_tx = mpv_cmd_tx.clone();
-
-    glib::spawn_future_local(async move {
-        while let Ok(cmd) = playback_controls_channel.recv().await {
-            match cmd {
-                PlaybackControlCommand::TogglePlay => {
-                    mpv_cmd_tx
-                        .send_blocking(MpvCmd::TogglePause)
-                        .expect("Failed to send TogglePause command");
-                }
-            }
-        }
-    });
 
     let window = window_ref.clone();
     glib::spawn_future_local(async move {
@@ -127,6 +107,11 @@ fn connect_playback_controls(
                     window
                         .playback_controls()
                         .set_playback_state(PlaybackState::Playing);
+                }
+                MpvMsg::SpeedChanged(speed) => {
+                    window
+                        .playback_controls()
+                        .set_speed(speed);
                 }
             }
         }

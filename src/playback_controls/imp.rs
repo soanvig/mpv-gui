@@ -4,21 +4,33 @@ use adw::subclass::prelude::*;
 use async_channel::Sender;
 use gtk::{CompositeTemplate, glib, prelude::*};
 
-use crate::playback_controls::enums::PlaybackControlCommand;
+use crate::mpv::MpvCmd;
+
+const SPEED_INCREMENT: f64 = 0.05;
 
 #[derive(CompositeTemplate, Default)]
 #[template(resource = "/net/koteya/mpv-gui/playback_controls.ui")]
 pub struct PlaybackControls {
     #[template_child]
-    pub button_play: TemplateChild<gtk::Button>,
-    pub command_tx: Rc<OnceCell<Sender<PlaybackControlCommand>>>,
+    pub play_button: TemplateChild<gtk::Button>,
+
+    #[template_child]
+    pub speed_decrease_button: TemplateChild<gtk::Button>,
+
+    #[template_child]
+    pub speed_increase_button: TemplateChild<gtk::Button>,
+
+    #[template_child]
+    pub speed_label: TemplateChild<gtk::Label>,
+
+    pub mpv_command_tx: Rc<OnceCell<Sender<MpvCmd>>>,
 }
 
 #[glib::object_subclass]
 impl ObjectSubclass for PlaybackControls {
     const NAME: &'static str = "PlaybackControls";
     type Type = super::PlaybackControls;
-    type ParentType = gtk::Box;
+    type ParentType = adw::Bin;
 
     fn class_init(klass: &mut Self::Class) {
         klass.bind_template();
@@ -33,15 +45,28 @@ impl ObjectImpl for PlaybackControls {
     fn constructed(&self) {
         self.parent_constructed();
 
-        let command_tx = Rc::clone(&self.command_tx);
-        self.button_play.connect_clicked(move |_| {
-            if let Some(tx) = command_tx.get() {
-                let _ = tx.try_send(PlaybackControlCommand::TogglePlay);
+        let mpv_command_tx = Rc::clone(&self.mpv_command_tx);
+        self.play_button.connect_clicked(move |_| {
+            if let Some(tx) = mpv_command_tx.get() {
+                let _ = tx.try_send(MpvCmd::TogglePause);
+            }
+        });
+
+        let mpv_command_tx = Rc::clone(&self.mpv_command_tx);
+        self.speed_increase_button.connect_clicked(move |_| {
+            if let Some(tx) = mpv_command_tx.get() {
+                let _ = tx.try_send(MpvCmd::AddSpeed(SPEED_INCREMENT));
+            }
+        });
+
+        let mpv_command_tx = Rc::clone(&self.mpv_command_tx);
+        self.speed_decrease_button.connect_clicked(move |_| {
+            if let Some(tx) = mpv_command_tx.get() {
+                let _ = tx.try_send(MpvCmd::AddSpeed(-1.0 * SPEED_INCREMENT));
             }
         });
     }
 }
 
 impl WidgetImpl for PlaybackControls {}
-
-impl BoxImpl for PlaybackControls {}
+impl BinImpl for PlaybackControls {}
