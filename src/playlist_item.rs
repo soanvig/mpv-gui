@@ -9,10 +9,7 @@ glib::wrapper! {
 }
 
 impl PlaylistItem {
-    pub fn new(
-        title: &str,
-        duration: &str
-    ) -> Self {
+    pub fn new(title: &str, duration: &str) -> Self {
         Object::builder()
             .property("title", title)
             .property("duration", duration)

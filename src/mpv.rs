@@ -91,7 +91,8 @@ fn connect_mpv_channels(
     let mut writer = stream.try_clone()?;
     let reader = BufReader::new(stream);
 
-    let msg_thread = thread::spawn(move || { // msg_thread kills on its own, because it's driven by the UnixSocket. It doesn't apply to CmdThread
+    let msg_thread = thread::spawn(move || {
+        // msg_thread kills on its own, because it's driven by the UnixSocket. It doesn't apply to CmdThread
         for line in reader.lines().map_while(Result::ok) {
             let msg = line.trim();
 
@@ -111,7 +112,8 @@ fn connect_mpv_channels(
         }
     });
 
-    let cmd_thread = thread::spawn(move || { // CmdThread requires explicit handling of MpvCmd::Quit to make sure that it properly closes everything - relying on refcount is too hard
+    let cmd_thread = thread::spawn(move || {
+        // CmdThread requires explicit handling of MpvCmd::Quit to make sure that it properly closes everything - relying on refcount is too hard
         while let Ok(cmd) = cmd_rx.recv_blocking() {
             let is_quit = matches!(cmd, MpvCmd::Quit);
             let cmd = mpv_cmd_to_mpv_internal(cmd);
@@ -230,7 +232,7 @@ enum MpvInternalMsg {
 #[derive(serde::Deserialize)]
 struct PropertyChangeEvent {
     pub event: String, // "property-change"
-    pub id: Option<u64>,
+    // pub id: Option<u64>,
     pub name: String,
     #[serde(default)]
     pub data: serde_json::Value,
@@ -241,6 +243,6 @@ struct CommandReply {
     #[serde(default)]
     pub request_id: Option<u64>,
     pub error: String, // "success" or mpv error string
-    #[serde(default)]
-    pub data: serde_json::Value,
+    // #[serde(default)]
+    // pub data: serde_json::Value,
 }
