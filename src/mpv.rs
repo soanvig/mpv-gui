@@ -23,6 +23,8 @@ pub enum MpvCmd {
     SubscribeTimePos,
 
     LoadFile(PathBuf),
+    /// 0.0-100.0 range
+    SeekPercent(f64),
     TogglePause,
     AddSpeed(f64),
     Play,
@@ -179,6 +181,7 @@ fn mpv_cmd_to_mpv_internal(cmd: MpvCmd) -> String {
                 .expect(&format!("Cannot parse path: {}", path.display()));
             serde_json::json!({"command": ["loadfile", path]})
         }
+        MpvCmd::SeekPercent(percentage) => serde_json::json!({"command": ["seek", percentage, "absolute-percent"]}),
         MpvCmd::Play => serde_json::json!({"command": ["set_property", "pause", false]}),
         MpvCmd::AddSpeed(speed) => serde_json::json!({"command": ["add", "speed", speed]}),
         MpvCmd::Quit => serde_json::json!({"command":["quit"]}),

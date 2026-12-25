@@ -1,6 +1,8 @@
 mod enums;
 mod imp;
 
+use std::time::Duration;
+
 pub use enums::{PlaybackState};
 
 use async_channel::Sender;
@@ -55,12 +57,22 @@ impl PlaybackControls {
     }
 
     pub fn set_time_pos(&self, time_pos: f64) {
-        let imp = self.imp();
-        let time_pos_text = self.format_mm_ss(time_pos);
-        imp.timeline_elapsed.set_text(&time_pos_text);
+        let controls = self.imp();
 
-        let duration = imp.track_duration.get();
-        imp.timeline_scale.set_value(time_pos / duration * 100.0);
+        if let Some(last) = controls.last_seek.get() {
+            // to prevent frequent repeats when user is clicking through timeline, we put this 350ms lock
+            if last.elapsed() < Duration::from_millis(350) {
+                return;
+            }
+        }
+
+        let time_pos_text = self.format_mm_ss(time_pos);
+        controls.timeline_elapsed.set_text(&time_pos_text);
+
+        let duration = controls.track_duration.get();
+        controls.is_syncing_timeline.set(true);
+        controls.timeline_scale.set_value(time_pos / duration * 100.0);
+        controls.is_syncing_timeline.set(false);
     }
 
     fn format_mm_ss(&self, seconds: f64) -> String {

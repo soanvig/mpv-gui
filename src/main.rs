@@ -38,7 +38,8 @@ fn main() -> std::io::Result<glib::ExitCode> {
 
     gio::resources_register_include!("mpv-gui.gresource").expect("Failed to register resources.");
 
-    let socket_path = &Path::new("/tmp/mpv-gui.sock"); // @TODO build random
+    let socket_path = format!("/tmp/mpv-gui.{}.sock", rand::random_range(1000..9999) as u32);
+    let socket_path = &Path::new(&socket_path);
     let (mpv_thread, mpv_msg_rx, mpv_cmd_tx) = mpv::spawn_mpv(socket_path);
 
     let app = Application::builder().application_id(APP_ID).build();

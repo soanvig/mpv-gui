@@ -1,8 +1,8 @@
-use std::{cell::{Cell, OnceCell}, rc::Rc};
+use std::{cell::{Cell, OnceCell}, rc::Rc, time::Instant};
 
 use adw::subclass::prelude::*;
 use async_channel::Sender;
-use gtk::{CompositeTemplate, glib, prelude::*};
+use gtk::{CompositeTemplate, glib::{self}, prelude::*};
 
 use crate::mpv::MpvCmd;
 
@@ -34,6 +34,8 @@ pub struct PlaybackControls {
 
     pub mpv_command_tx: Rc<OnceCell<Sender<MpvCmd>>>,
     pub track_duration: Cell<f64>,
+    pub is_syncing_timeline: Cell<bool>,
+    pub last_seek: Cell<Option<Instant>>,
 }
 
 #[glib::object_subclass]
@@ -74,6 +76,23 @@ impl ObjectImpl for PlaybackControls {
             if let Some(tx) = mpv_command_tx.get() {
                 let _ = tx.try_send(MpvCmd::AddSpeed(-1.0 * SPEED_INCREMENT));
             }
+        });
+
+        let mpv_command_tx = Rc::clone(&self.mpv_command_tx);
+        let controls = self.downgrade();
+        self.timeline_scale.connect_value_changed(move |scale| {
+            let (Some(controls), Some(tx)) = (controls.upgrade(), mpv_command_tx.get()) else {
+                return;
+            };
+
+            if controls.is_syncing_timeline.get() {
+                return;
+            }
+
+            controls.last_seek.set(Some(Instant::now()));
+
+            let value = scale.value();
+            let _ = tx.try_send(MpvCmd::SeekPercent(value));
         });
     }
 }
