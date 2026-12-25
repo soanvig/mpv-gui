@@ -26,12 +26,18 @@
           gtk4
           libadwaita
           pango
+          just
+          blueprint-compiler
         ];
 
         buildInputs = with pkgs; [
           gtk4
           libadwaita
         ];
+
+        dontUseJustBuild = true;
+        dontUseJustCheck = true;
+        dontUseJustInstall = true;
       };
 
       devShells.${system}.default = with pkgs; mkShell {

@@ -1,3 +1,5 @@
 /target
 /resources/compiled/*
 !/resources/compiled/.gitkeep
+# created during test-nix-build
+/result

@@ -8,7 +8,6 @@ mod search;
 mod window;
 
 use std::cell::RefCell;
-use std::ops::Deref;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
