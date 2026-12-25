@@ -8,7 +8,8 @@ mod search;
 mod window;
 
 use std::cell::RefCell;
-use std::path::Path;
+use std::ops::Deref;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use crate::mpv::{MpvCmd, MpvMsg};
@@ -27,6 +28,15 @@ const APP_ID: &str = "net.koteya.mpv-gui";
 const _VERSION: &str = env!("CARGO_PKG_VERSION");
 
 fn main() -> std::io::Result<glib::ExitCode> {
+    let args: Vec<String> = std::env::args().collect();
+    let library_path = args.get(1);
+
+    let Some(library_path) = library_path else {
+        eprintln!("No library path given. Usage: mpv-gui <path_to_music_directory>");
+        std::process::exit(1);
+    };
+    let library_path = library_path.clone();
+
     gio::resources_register_include!("mpv-gui.gresource").expect("Failed to register resources.");
 
     let socket_path = &Path::new("/tmp/mpv-gui.sock"); // @TODO build random
@@ -34,10 +44,13 @@ fn main() -> std::io::Result<glib::ExitCode> {
 
     let app = Application::builder().application_id(APP_ID).build();
 
-    // @todo maybe solve too much cloning with: https://gemini.google.com/app/f9dfb3d7cd10e285?hl=pl (find "msg_rx_slot")
     let app_mpv_msg_rx = mpv_msg_rx.clone();
     let app_mpv_cmd_tx = mpv_cmd_tx.clone();
-    app.connect_activate(move |app| build_ui(app, &app_mpv_msg_rx, &app_mpv_cmd_tx));
+
+    app.connect_activate(move |app| {
+        let file_paths = library::collect_media(Path::new(&library_path)).unwrap();
+        build_ui(app, &file_paths, &app_mpv_msg_rx, &app_mpv_cmd_tx)
+    });
 
     let exit_code = app.run_with_args::<glib::GString>(&[]);
 
@@ -68,6 +81,7 @@ fn load_css() {
 
 fn build_ui(
     app: &Application,
+    files: &Vec<PathBuf>,
     mpv_msg_rx: &async_channel::Receiver<MpvMsg>,
     mpv_cmd_tx: &async_channel::Sender<MpvCmd>,
 ) {
@@ -83,7 +97,7 @@ fn build_ui(
         mpv_msg_rx,
     );
 
-    setup_playlist_view(&window, mpv_cmd_tx);
+    setup_playlist_view(files, &window, mpv_cmd_tx);
 
     window.present();
 }
@@ -128,9 +142,11 @@ fn connect_playback_controls(
     });
 }
 
-fn setup_playlist_view(window: &Window, mpv_cmd_tx: &async_channel::Sender<MpvCmd>) {
-    let file_paths = library::collect_media(Path::new("/home/mortimer/Music")).unwrap();
-
+fn setup_playlist_view(
+    files: &Vec<PathBuf>,
+    window: &Window,
+    mpv_cmd_tx: &async_channel::Sender<MpvCmd>
+) {
     let search = Search::new(window);
     let sorter = PlaylistSorter::new();
     let mut playlist = Playlist::new(
@@ -139,7 +155,7 @@ fn setup_playlist_view(window: &Window, mpv_cmd_tx: &async_channel::Sender<MpvCm
         sorter.clone(),
     );
 
-    playlist.load_files(file_paths);
+    playlist.load_files(files.clone());
 
     let playlist_rc = Rc::new(RefCell::new(playlist));
     search.on_search_changed(move |entry| {
